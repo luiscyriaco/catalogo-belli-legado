@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Belli Legado | Sabores que contam histórias</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Lobster&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="moldura-externa">
+      <header class="cabecalho">
+        <img src="img/logo.jpg" alt="Logo Belli Legado" class="logo" />
+        <p class="subtitulo-topo">
+          Produtos Mineiros com muito amor e tradição
+        </p>
+
+        <nav class="filtros" id="filtros-categoria">
+          <button class="btn-filtro ativo" data-categoria="todos">Todos</button>
+          <button class="btn-filtro" data-categoria="doces">
+            Doces & Cocadas
+          </button>
+          <button class="btn-filtro" data-categoria="geleias">
+            Geleias & Compotas
+          </button>
+          <button class="btn-filtro" data-categoria="padaria">
+            Pães de Mel & Biscoitos
+          </button>
+          <button class="btn-filtro" data-categoria="queijos">Queijos</button>
+        </nav>
+      </header>
+
+      <main class="container">
+        <div class="grid-produtos" id="lista-produtos">
+          <!-- Produtos carregados via JavaScript -->
+        </div>
+      </main>
+
+      <footer class="rodape">
+        <p><strong>Belli Legado</strong> — Sabores que contam histórias</p>
+        <p>Pedidos pelo WhatsApp: (11) 91474-8066</p>
+      </footer>
+    </div>
+
+    <!-- Botão Flutuante do Carrinho -->
+    <button
+      class="btn-carrinho-flutuante"
+      id="abrir-carrinho"
+      aria-label="Ver Carrinho"
+    >
+      <span>🛒 Meu Pedido</span>
+      <span class="badge-qtd" id="contador-carrinho">0</span>
+    </button>
+
+    <!-- Modal do Carrinho -->
+    <div class="modal-overlay" id="modal-carrinho">
+      <div class="modal-conteudo">
+        <div class="modal-header">
+          <h2>Seu Pedido</h2>
+          <button class="btn-fechar" id="fechar-carrinho">&times;</button>
+        </div>
+
+        <div class="lista-itens-carrinho" id="itens-carrinho">
+          <p class="carrinho-vazio">Seu carrinho está vazio.</p>
+        </div>
+
+        <div class="dados-cliente">
+          <label for="nome-cliente">Seu Nome:</label>
+          <input type="text" id="nome-cliente" placeholder="Ex: Maria Silva" />
+
+          <label for="obs-pedido">Observações / Entrega:</label>
+          <textarea
+            id="obs-pedido"
+            rows="2"
+            placeholder="Ex: Retirada ou endereço de entrega..."
+          ></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <div class="total-linha">
+            <span>Total Estimado:</span>
+            <strong id="valor-total">R$ 0,00</strong>
+          </div>
+          <button class="btn-whatsapp" id="finalizar-whatsapp">
+            Enviar Pedido no WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/produtos.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>

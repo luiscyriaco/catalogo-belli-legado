@@ -15,7 +15,7 @@
   <body>
     <div class="moldura-externa">
       <header class="cabecalho">
-        <img src="img/logo.webp" alt="Logo Belli Legado" class="logo" />
+        <img src="img/logo.jpg" alt="Logo Belli Legado" class="logo" />
         <p class="subtitulo-topo">
           Produtos Mineiros com muito amor e tradição
         </p>
@@ -62,7 +62,18 @@
       <div class="modal-conteudo">
         <div class="modal-header">
           <h2>Seu Pedido</h2>
-          <button class="btn-fechar" id="fechar-carrinho">&times;</button>
+          <div class="modal-header-acoes">
+            <button
+              type="button"
+              class="btn-whatsapp btn-whatsapp-topo"
+              id="finalizar-whatsapp"
+            >
+              Enviar Pedido
+            </button>
+            <button class="btn-fechar" id="fechar-carrinho" aria-label="Fechar">
+              &times;
+            </button>
+          </div>
         </div>
 
         <div class="lista-itens-carrinho" id="itens-carrinho">
@@ -70,15 +81,50 @@
         </div>
 
         <div class="dados-cliente">
-          <label for="nome-cliente">Seu Nome:</label>
-          <input type="text" id="nome-cliente" placeholder="Ex: Maria Silva" />
+          <div class="campo-grupo">
+            <label for="nome-cliente">Seu Nome:</label>
+            <input
+              type="text"
+              id="nome-cliente"
+              placeholder="Ex: Maria Silva"
+            />
+          </div>
 
-          <label for="obs-pedido">Observações / Entrega:</label>
-          <textarea
-            id="obs-pedido"
-            rows="2"
-            placeholder="Ex: Retirada ou endereço de entrega..."
-          ></textarea>
+          <div class="campo-grupo">
+            <label for="forma-pagamento">Forma de Pagamento:</label>
+            <select id="forma-pagamento" name="forma-pagamento">
+              <option value="" selected disabled>Selecione...</option>
+              <option value="Dinheiro">Dinheiro</option>
+              <option value="Cartão">Cartão</option>
+              <option value="Pix">Pix</option>
+            </select>
+          </div>
+
+          <div class="campo-grupo campo-largura-total">
+            <label for="obs-pedido">Observações / Entrega:</label>
+            <textarea
+              id="obs-pedido"
+              rows="2"
+              placeholder="Ex: Retirada ou endereço de entrega..."
+            ></textarea>
+          </div>
+
+          <div class="area-pix campo-largura-total" id="area-pix" hidden>
+            <p class="pix-aviso">Copie o código Pix abaixo para pagamento:</p>
+            <div class="pix-copia-grupo">
+              <textarea
+                id="codigo-pix-copia-cola"
+                class="pix-codigo-textarea"
+                rows="4"
+                readonly
+                aria-label="Código Pix Copia e Cola"
+              ></textarea>
+              <button type="button" class="btn-copiar-pix" id="btn-copiar-pix">
+                Copiar
+              </button>
+            </div>
+            <small class="pix-status" id="status-pix"></small>
+          </div>
         </div>
 
         <div class="modal-footer">
@@ -86,9 +132,6 @@
             <span>Total Estimado:</span>
             <strong id="valor-total">R$ 0,00</strong>
           </div>
-          <button class="btn-whatsapp" id="finalizar-whatsapp">
-            Enviar Pedido no WhatsApp
-          </button>
         </div>
       </div>
     </div>

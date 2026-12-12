@@ -1,11 +1,22 @@
 let carrinho = JSON.parse(localStorage.getItem("carrinho_belli")) || [];
 
+const CONFIG_PIX = {
+  chave: "cibellialmeida890@gmail.com",
+  nomeRecebedor: "BELLI LEGADO",
+  cidade: "SAO PAULO",
+};
+
 const listaProdutosEl = document.getElementById("lista-produtos");
 const contadorCarrinhoEl = document.getElementById("contador-carrinho");
 const modalCarrinhoEl = document.getElementById("modal-carrinho");
 const itensCarrinhoEl = document.getElementById("itens-carrinho");
 const valorTotalEl = document.getElementById("valor-total");
 const filtrosContainerEl = document.getElementById("filtros-categoria");
+const formaPagamentoEl = document.getElementById("forma-pagamento");
+const areaPixEl = document.getElementById("area-pix");
+const codigoPixInputEl = document.getElementById("codigo-pix-copia-cola");
+const btnCopiarPixEl = document.getElementById("btn-copiar-pix");
+const statusPixEl = document.getElementById("status-pix");
 
 const GRUPOS_CATEGORIA_FIXOS = {
   doces: ["doce de leite", "doces de leite", "cocadas", "cocada", "doces"],
@@ -301,6 +312,9 @@ function alterarQuantidade(id, delta) {
   }
   salvarCarrinho();
   renderizarCarrinho();
+  if (formaPagamentoEl && formaPagamentoEl.value === "Pix") {
+    atualizarAreaPix();
+  }
 }
 
 function renderizarCarrinho() {
@@ -336,6 +350,90 @@ function renderizarCarrinho() {
   valorTotalEl.textContent = formatarMoeda(total);
 }
 
+// Pix Copia e Cola (BR Code / EMV)
+function sanitizarEmv(texto, limite) {
+  return texto
+    .toString()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toUpperCase()
+    .slice(0, limite);
+}
+
+function campoEmv(id, valor) {
+  const tamanho = String(valor.length).padStart(2, "0");
+  return `${id}${tamanho}${valor}`;
+}
+
+function crc16Ccitt(payload) {
+  let crc = 0xffff;
+  for (let i = 0; i < payload.length; i++) {
+    crc ^= payload.charCodeAt(i) << 8;
+    for (let bit = 0; bit < 8; bit++) {
+      if ((crc & 0x8000) !== 0) {
+        crc = ((crc << 1) ^ 0x1021) & 0xffff;
+      } else {
+        crc = (crc << 1) & 0xffff;
+      }
+    }
+  }
+  return crc.toString(16).toUpperCase().padStart(4, "0");
+}
+
+function gerarPixCopiaCola(valorTotal) {
+  const chave = (CONFIG_PIX.chave || "").trim();
+  if (!chave || chave === "SUA_CHAVE_PIX_AQUI") {
+    return "";
+  }
+
+  const nome = sanitizarEmv(CONFIG_PIX.nomeRecebedor, 25) || "BELLI LEGADO";
+  const cidade = sanitizarEmv(CONFIG_PIX.cidade, 15) || "SAO PAULO";
+
+  const merchantAccountInfo = campoEmv(
+    "26",
+    `${campoEmv("00", "br.gov.bcb.pix")}${campoEmv("01", chave)}`,
+  );
+  const valorCampo =
+    typeof valorTotal === "number" && valorTotal > 0
+      ? campoEmv("54", valorTotal.toFixed(2))
+      : "";
+
+  const semCrc =
+    `${campoEmv("00", "01")}` +
+    `${merchantAccountInfo}` +
+    `${campoEmv("52", "0000")}` +
+    `${campoEmv("53", "986")}` +
+    `${valorCampo}` +
+    `${campoEmv("58", "BR")}` +
+    `${campoEmv("59", nome)}` +
+    `${campoEmv("60", cidade)}` +
+    `${campoEmv("62", campoEmv("05", "***"))}` +
+    `6304`;
+
+  return `${semCrc}${crc16Ccitt(semCrc)}`;
+}
+
+function atualizarAreaPix() {
+  if (!formaPagamentoEl || !areaPixEl) return;
+
+  const ehPix = formaPagamentoEl.value === "Pix";
+  areaPixEl.hidden = !ehPix;
+  if (statusPixEl) statusPixEl.textContent = "";
+
+  if (!ehPix) {
+    if (codigoPixInputEl) codigoPixInputEl.value = "";
+    return;
+  }
+
+  const total = carrinho.reduce((acc, item) => acc + item.preco * item.qtd, 0);
+  const codigo = gerarPixCopiaCola(total);
+  if (codigoPixInputEl) {
+    codigoPixInputEl.value =
+      codigo || "Configure CONFIG_PIX.chave em js/app.js";
+  }
+}
+
 function registrarEventosFiltros() {
   document.querySelectorAll(".btn-filtro").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -351,12 +449,39 @@ function registrarEventosFiltros() {
 // Controles do Modal
 document.getElementById("abrir-carrinho").addEventListener("click", () => {
   renderizarCarrinho();
+  atualizarAreaPix();
   modalCarrinhoEl.classList.add("aberto");
 });
 
 document.getElementById("fechar-carrinho").addEventListener("click", () => {
   modalCarrinhoEl.classList.remove("aberto");
 });
+
+if (formaPagamentoEl) {
+  formaPagamentoEl.addEventListener("change", atualizarAreaPix);
+}
+
+if (btnCopiarPixEl) {
+  btnCopiarPixEl.addEventListener("click", async () => {
+    const codigo = codigoPixInputEl ? codigoPixInputEl.value.trim() : "";
+    if (!codigo || codigo.startsWith("Configure ")) {
+      if (statusPixEl) statusPixEl.textContent = "Chave Pix não configurada.";
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(codigo);
+      if (statusPixEl) statusPixEl.textContent = "Código Pix copiado!";
+    } catch {
+      if (codigoPixInputEl) {
+        codigoPixInputEl.select();
+        document.execCommand("copy");
+      }
+      if (statusPixEl)
+        statusPixEl.textContent = "Código selecionado para copiar.";
+    }
+  });
+}
 
 // Envio para WhatsApp
 document.getElementById("finalizar-whatsapp").addEventListener("click", () => {
@@ -368,6 +493,7 @@ document.getElementById("finalizar-whatsapp").addEventListener("click", () => {
   const nome =
     document.getElementById("nome-cliente").value.trim() || "Cliente";
   const obs = document.getElementById("obs-pedido").value.trim();
+  const formaPagamento = formaPagamentoEl ? formaPagamentoEl.value : "";
 
   let total = 0;
   let mensagem = `*Olá, Belli Legado!* Gostaria de fazer um pedido:\n\n`;
@@ -382,6 +508,10 @@ document.getElementById("finalizar-whatsapp").addEventListener("click", () => {
 
   mensagem += `------------------------------\n`;
   mensagem += `*Total Estimado: ${formatarMoeda(total)}*\n`;
+
+  if (formaPagamento) {
+    mensagem += `*Forma de Pagamento:* ${formaPagamento}\n`;
+  }
 
   if (obs) {
     mensagem += `\n*Observações:* ${obs}\n`;
